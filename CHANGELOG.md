@@ -1,5 +1,20 @@
 # Changelog
 
+## [4.1.0] - 2026-12-02
+
+### Added
+
+- **SQS support.** `aws:sqs` events route to `sqs/<queue-name>` (lowercased,
+  with the `.fifo` suffix of FIFO queues removed, so `orders.fifo` →
+  `sqs/orders.js`).
+- **`SQS` base class** (`import {SQS} from 'deeserverless'`). Calls
+  `message(record)` once per record. Standard queue batches run in parallel;
+  FIFO batches run sequentially in order and stop at the first failure. By
+  default a failed handler logs and rejects the invocation so SQS redelivers
+  the batch (matching `DynamoDBStream`). Override `get partialBatchResponse()`
+  to return `true` to resolve with `{batchItemFailures: [...]}` instead —
+  requires `ReportBatchItemFailures` on the event source mapping.
+
 ## [4.0.0] - 2026-08-07
 
 A 23-issue bug sweep across `lib/` (2 P1, 9 P2, 12 P3 — full per-issue history in
