@@ -181,3 +181,62 @@ class TableName exends DynamoDBStream {
 
 export { TableName as default };
 ```
+
+### SQS Event
+
+The file is named after the queue (lowercased). FIFO queues drop the `.fifo`
+suffix, so `orders.fifo` routes to /sqs/orders.js.
+
+/sqs/queue-name.js
+
+```
+import {SQS} from 'deeserverless';
+
+class QueueName extends SQS {
+
+  // called once per message in the batch
+  async message(record) {
+    const body = JSON.parse(record.body);
+    // do work
+  }
+
+}
+
+export { QueueName as default };
+```
+
+Standard queue batches are processed in parallel. FIFO queue batches are
+processed one message at a time, in order, stopping at the first failure.
+
+If any `message` call rejects, the error is logged and the invocation is
+rejected, so SQS redelivers the whole batch. To have only the failed messages
+redelivered, opt in to partial batch responses:
+
+```
+class QueueName extends SQS {
+
+  // must be a getter, not a class field
+  get partialBatchResponse() {
+    return true;
+  }
+
+  async message(record) {
+    // do work
+  }
+
+}
+```
+
+The invocation then resolves with `{ batchItemFailures: [{ itemIdentifier: messageId }] }`.
+Only enable this when the event source mapping reports batch item failures,
+otherwise Lambda treats the response as a success and failed messages are lost:
+
+```
+Events:
+  Queue:
+    Type: SQS
+    Properties:
+      Queue: !GetAtt MyQueue.Arn
+      FunctionResponseTypes:
+        - ReportBatchItemFailures
+```
