@@ -719,6 +719,66 @@ describe('#Request', () => {
     expect(request.file).toEqual('streams/example-table');
   });
 
+  it('creates a new SQS event Request', async () => {
+    const event = {
+      "Records": [
+        {
+          "messageId": "059f36b4-87a3-44ab-83d2-661975830a7d",
+          "receiptHandle": "AQEBwJnKyrHigUMZj6rYigCgxlaS3SLy0a...",
+          "body": "Test message.",
+          "attributes": {
+            "ApproximateReceiveCount": "1",
+            "SentTimestamp": "1545082649183",
+            "SenderId": "AIDAIENQZJOLO23YVJ4VO",
+            "ApproximateFirstReceiveTimestamp": "1545082649185"
+          },
+          "messageAttributes": {},
+          "md5OfBody": "e4e68fb7bd0e697a0ae8f1bb342846b3",
+          "eventSource": "aws:sqs",
+          "eventSourceARN": "arn:aws:sqs:us-east-2:123456789012:My-Queue",
+          "awsRegion": "us-east-2"
+        }
+      ]
+    };
+
+    let request = new Request(event);
+    expect(request.type).toEqual('aws:sqs');
+  });
+
+  it('sets SQS event file correctly', async () => {
+    const event = {
+      "Records": [
+        {
+          "messageId": "059f36b4-87a3-44ab-83d2-661975830a7d",
+          "body": "Test message.",
+          "eventSource": "aws:sqs",
+          "eventSourceARN": "arn:aws:sqs:us-east-2:123456789012:My-Queue",
+          "awsRegion": "us-east-2"
+        }
+      ]
+    };
+
+    let request = new Request(event);
+    expect(request.file).toEqual('sqs/my-queue');
+  });
+
+  it('strips the .fifo suffix from the SQS event file', async () => {
+    const event = {
+      "Records": [
+        {
+          "messageId": "11d6ee51-4cc7-4302-9e22-7cd8afdaadf5",
+          "body": "Test message.",
+          "eventSource": "aws:sqs",
+          "eventSourceARN": "arn:aws:sqs:us-east-2:123456789012:orders.fifo",
+          "awsRegion": "us-east-2"
+        }
+      ]
+    };
+
+    let request = new Request(event);
+    expect(request.file).toEqual('sqs/orders');
+  });
+
   it('creates a new Cognito event Request', async () => {
     const event = {
       "version": "1",
