@@ -14,6 +14,9 @@
   the batch (matching `DynamoDBStream`). Override `get partialBatchResponse()`
   to return `true` to resolve with `{batchItemFailures: [...]}` instead —
   requires `ReportBatchItemFailures` on the event source mapping.
+- `App` rejects the invocation (instead of resolving a 404/500) when the file
+  for an SQS event is missing or fails to load, so the batch is redelivered
+  rather than deleted unprocessed.
 
 ## [4.0.0] - 2026-08-07
 

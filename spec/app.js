@@ -94,4 +94,22 @@ describe('#App', () => {
     });
   });
 
+  it('rejects and logs when the file for an SQS event is not found', async () => {
+    spyOn(console, 'error');
+    const event = {
+      "Records": [
+        {
+          "messageId": "059f36b4-87a3-44ab-83d2-661975830a7d",
+          "body": "Test message.",
+          "eventSource": "aws:sqs",
+          "eventSourceARN": "arn:aws:sqs:us-east-2:123456789012:missing-queue",
+          "awsRegion": "us-east-2"
+        }
+      ]
+    };
+    let app = new App(event, context);
+    await expectAsync(app).toBeRejectedWith(jasmine.objectContaining({code: 'ERR_MODULE_NOT_FOUND'}));
+    expect(console.error).toHaveBeenCalled();
+  });
+
 })
